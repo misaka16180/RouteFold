@@ -1,0 +1,5 @@
+* text=auto eol=lf
+docs/vendor/js-yaml.min.js -text
+*.png binary
+*.jpg binary
+*.ico binary

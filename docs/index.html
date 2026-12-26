@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; connect-src 'none'; form-action 'none'; object-src 'none'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'none'; frame-src 'none'; worker-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f4f7fb">
+  <meta name="description" content="在浏览器本地生成一张独立的 Clash Verge Rev 配置卡。把指定 AI 服务分给专线，日常流量选择另一组节点或直连。">
+  <title>澄路 RouteFold · AI 分流配置</title>
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="vendor/js-yaml.min.js"></script>
+  <script defer src="catalog.js"></script>
+  <script defer src="compiler.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+<svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <symbol id="i-next" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+ <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 13 5 5L20 6"/></symbol>
+ <symbol id="i-prev" viewBox="0 0 24 24"><path d="M20 12H5m6-6-6 6 6 6"/></symbol>
+ <symbol id="i-code" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10 0 5-5-5-5m-3-3-4 16"/></symbol>
+ <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+ <symbol id="i-desk" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="14" rx="2.5"/><path d="M8 21h8m-4-3v3"/></symbol>
+ <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5m0-4v.5"/></symbol>
+ <symbol id="i-secure" viewBox="0 0 24 24"><path d="M12 2.3 4 5.7V12q0 6 8 10 8-4 8-10V5.7Z"/><path d="m8.5 12 2.4 2.4 4.7-5"/></symbol>
+ <symbol id="i-folder" viewBox="0 0 24 24"><path d="M20 9V7q0-2-2-2h-7L9 3H4Q2 3 2 5v13q0 2 2 2h14l4-11H6L3 19"/></symbol>
+ <symbol id="i-paste" viewBox="0 0 24 24"><path d="M8 5H5q-1 0-1 2v13q0 1 2 1h12q2 0 2-1V7q0-2-1-2h-3M8 12h8m-8 4h5"/><rect x="8" y="3" width="8" height="4" rx="1"/></symbol>
+ <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H6q-2 0-2 2v14q0 2 2 2h12q2 0 2-2V9l-6-6v6h6M8 17h5m-5-4h8"/></symbol>
+ <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+ <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></symbol>
+ <symbol id="i-branch" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="5" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M9 12c4 0 3-7 6.5-7M9 12c4 0 3 7 6.5 7"/></symbol>
+ <symbol id="i-lines" viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/><circle cx="9" cy="7" r="1.7" fill="currentColor"/><circle cx="15" cy="12" r="1.7" fill="currentColor"/><circle cx="9" cy="17" r="1.7" fill="currentColor"/></symbol>
+ <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M14.5 2 4 14h7l-1.3 8L20 10h-7Z"/></symbol>
+ <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></symbol>
+ <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6q-5-4-10-2v15q6-2 10 2 4-4 10-2V4q-5-2-10 2Zm0 0v15"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8v8l6-4Z" fill="currentColor" stroke="none"/></symbol>
+ <symbol id="i-ext" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></symbol>
+ <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+ <symbol id="i-link" viewBox="0 0 24 24"><path d="m9 15 6-6m-4-3 2-2a5 5 0 0 1 7 7l-3 3m-4 4-2 2a5 5 0 0 1-7-7l3-3"/></symbol>
+ <symbol id="i-route" viewBox="0 0 24 24"><path d="M6 17c-5-1-3-8 0-8h10m2-5 4 4-4 4M9 19h9"/><circle cx="7" cy="18" r="2"/><circle cx="19" cy="19" r="2"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+ <symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7h3m4 0h9M4 17h9m4 0h3"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></symbol>
+ <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M5 5v6h6M5 10a8 8 0 1 1 .5 6"/></symbol>
+ <symbol id="i-plusfile" viewBox="0 0 24 24"><path d="M11 4H5v16h9M9 10h5m-5 4h3m5-11v6m-3-3h6M17 13v8m-4-4h8"/></symbol>
+</svg>
+<a class="skip" href="#main">跳到配置区</a>
+<header>
+  <div class="wrap bar">
+    <a href="#main" class="brand"><img src="mark.svg" width="38" height="38" alt=""><strong>澄路</strong><span>RouteFold</span></a>
+    <nav aria-label="主菜单">
+      <a href="#main" aria-current="page">配置台</a>
+      <button data-open="guide">导入指南</button>
+      <button data-open="faq">常见问题</button>
+    </nav>
+    <div class="tools">
+      <a class="git" target="_blank" rel="noopener noreferrer" href="https://github.com/misaka16180/RouteFold"><svg aria-hidden="true"><use href="#i-code"/></svg>GitHub</a>
+      <a class="desktop" target="_blank" rel="noopener noreferrer" href="https://github.com/misaka16180/RouteFold/releases/latest"><svg aria-hidden="true"><use href="#i-desk"/></svg>桌面版<svg aria-hidden="true"><use href="#i-ext"/></svg></a>
+    </div>
+  </div>
+</header>
+<main class="wrap" id="main">
+  <noscript>网页需要 JavaScript 在本机解析配置。还可以从 GitHub 获取 Windows 桌面版。</noscript>
+  <div id="fatal" role="alert" hidden>配置工具未能加载。请检查文件是否完整，并使用新版 Chrome 或 Edge 重试。</div>
+  <div class="intro">
+    <div>
+      <h1>新建分流配置</h1>
+      <p>给 AI 单独选条线路，导出后在 Clash Verge 中使用。</p>
+    </div>
+    <div class="actions"><button id="reset" class="text" hidden><svg aria-hidden="true"><use href="#i-refresh"/></svg>清空</button><button id="try" class="btn"><svg aria-hidden="true"><use href="#i-play"/></svg>体验示例</button></div>
+  </div>
+  <div id="demoNote" class="notice" hidden><span>示例模式使用虚构节点，只能预览分流。</span><button id="exitDemo" class="text">换成我的节点 <svg aria-hidden="true"><use href="#i-next"/></svg></button></div>
+  <div class="layout">
+    <section id="workspace" aria-label="编辑分流配置">
+      <div class="pane" id="pane1">
+        <div class="line wrapline"><h2 tabindex="-1">AI 专线</h2><button class="text" data-open="getFile"><svg aria-hidden="true"><use href="#i-link"/></svg>只有订阅链接？</button></div>
+        <input type="file" id="fileAI" accept=".yaml,.yml,.txt,.json" hidden>
+        <div class="drop" id="dropAI" data-dest="ai">
+          <svg class="sheets" width="84" height="65" viewBox="0 0 84 65" aria-hidden="true">
+           <defs>
+             <linearGradient id="folder" x1="0" x2=".1" y1="0" y2="1"><stop stop-color="#77baff"/><stop offset="1" stop-color="#2e67f8"/></linearGradient>
+           </defs>
+           <ellipse cx="42" cy="56" rx="32" ry="4" fill="#d8e6fe"/>
+           <path d="M12 17a5 5 0 0 1 5-5h15l7 6h26a5 5 0 0 1 5 5v28a5 5 0 0 1-5 5H17a5 5 0 0 1-5-5Z" fill="#2452cf"/>
+           <g transform="rotate(8 44 27)"><rect x="26" y="5" width="36" height="46" rx="4" fill="#fff" stroke="#b3d1ff"/><path d="M33 13h14m-14 6h22" stroke="#bcceef" stroke-width="2.5" stroke-linecap="round"/></g>
+           <path d="M9 31c-.5-4 1-5 5-5h56c4 0 5 1 4 5l-4 22c-.4 2.5-2 4-5 4H18c-3 0-4.5-1.5-5-4Z" fill="url(#folder)"/>
+           <path d="M42 49V35m-6 6 6-6 6 6" stroke="white" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+          </svg>
+          <strong>把订阅文件拖到这里</strong>
+          <small>支持 Clash YAML、节点文本和 Base64</small>
+          <div class="filebuttons">
+            <button class="primary" id="loadAI"><svg aria-hidden="true"><use href="#i-plus"/></svg>选择文件</button><button class="btn" data-paste="ai"><svg aria-hidden="true"><use href="#i-paste"/></svg>粘贴配置</button>
+          </div>
+        </div>
+        <div id="readyAI" hidden>
+          <div class="fileline"><svg aria-hidden="true"><use href="#i-file"/></svg><span id="aiCount"></span><button id="changeAI" class="text">更换来源</button></div>
+          <div class="field"><label for="primary">首选节点</label><select id="primary"></select></div>
+          <div id="spareArea"><label class="pick"><input type="checkbox" id="withSpare">启用备用节点</label><small>首选故障时，只允许切换到此节点。</small>
+          <div class="field" id="spareBox" hidden><label for="spare">备用节点</label><select id="spare"></select></div></div>
+        </div>
+
+        <div class="dailyhead">
+          <div><h2>日常流量</h2><p class="hint">为专线以外的海外网站选择出口</p></div>
+          <div class="choices" id="choices" role="group" aria-label="日常流量去向">
+            <button id="direct" aria-pressed="true">直连</button><button id="day" aria-pressed="false">另一份订阅</button>
+          </div>
+        </div>
+        <div id="dayBox" hidden>
+          <input type="file" id="fileDay" accept=".yaml,.yml,.txt,.json" hidden>
+          <div class="drop compact" id="dropDay" data-dest="daily">
+            <button class="btn" id="loadDay"><svg aria-hidden="true"><use href="#i-folder"/></svg>选择或拖放文件</button>
+            <button class="btn" data-paste="daily"><svg aria-hidden="true"><use href="#i-paste"/></svg>粘贴节点</button>
+          </div>
+          <div id="readyDay" hidden>
+            <div class="fileline"><svg aria-hidden="true"><use href="#i-file"/></svg><span id="dayCount"></span><button id="changeDay" class="text" hidden>更换来源</button></div>
+            <div class="field"><label for="regions">默认分组</label><select id="regions"></select></div>
+            <p class="hint" id="regionHint"></p>
+          </div>
+        </div>
+        <div class="sep"></div>
+        <div class="settings">
+          <button id="next" data-step="2" class="setting">
+            <span class="setting-symbol"><svg aria-hidden="true"><use href="#i-gear"/></svg></span><span>专线规则</span><span class="chosen" id="chosenRules">设置服务</span><svg aria-hidden="true"><use href="#i-chev"/></svg>
+          </button>
+          <div class="setting"><span class="setting-symbol"><svg aria-hidden="true"><use href="#i-secure"/></svg></span><label for="dns">DNS 解析</label>
+            <div class="selectwrap"><select id="dns" aria-describedby="dnsNote"></select><svg aria-hidden="true"><use href="#i-chev"/></svg></div>
+          </div>
+          <p id="dnsNote" class="hint"></p>
+        </div>
+        <div id="problem" role="alert" hidden></div>
+      </div>
+    </section>
+    <aside aria-label="草稿预览和检查">
+      <section class="preview">
+        <div class="art"><svg class="scenery" viewBox="0 0 420 168" fill="none" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2=".8" y2=".96"><stop stop-color="#c3e2ff"/><stop offset=".65" stop-color="#ebf5ff"/><stop offset="1" stop-color="#e1f4ff"/></linearGradient>
+    <linearGradient id="peak" x2="1" y2=".2"><stop stop-color="#64baff"/><stop offset="1" stop-color="#3969f6"/></linearGradient>
+    <linearGradient id="bank" x1="0" x2=".63" y2="1"><stop stop-color="#399ffe"/><stop offset="1" stop-color="#2150d9"/></linearGradient>
+    <linearGradient id="mist" x2="1" y2=".2"><stop stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity=".1"/></linearGradient>
+    <linearGradient id="wing" x1="0" x2=".8" y2=".85"><stop stop-color="#fff"/><stop offset="1" stop-color="#eaf7ff"/></linearGradient>
+    <filter id="shadow" x="-.8" y="-.7" width="3" height="3"><feDropShadow dx="1" dy="7" stdDeviation="6" flood-color="#224ab8" flood-opacity=".19"/></filter>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h420v168H0z"/>
+  <circle cx="330" cy="58" r="26" fill="#fff" opacity=".77"/>
+  <path d="M0 59c15-11 24-8 34-12 17-8 21-19 42-17 24 2 26 22 46 21 14-1 20 8 32 8H0ZM338 38q14 1 20-6c8-13 27-15 38-5q4 3 10 3l14-1v9Z" fill="url(#mist)"/>
+  <path d="m0 75 41-10 11 3 23-7 38 16 29-3 18 7 27-10 60 17 29-3 27 6 15-6 28-2 44-15 30-3v103H0Z" fill="#c1dffd"/>
+  <path d="m0 72 45 19 18 4 40 15 105-3 50-5 96-12 59-18 7-1v97H0Z" fill="#a3cafa"/>
+  <path d="M0 125c62-21 86 8 144 2 64-6 74-21 117-26 89-12 107-38 159-46v113H0Z" fill="#7ab2f9"/>
+  <path d="M0 128c102 5 119 21 186 9 66-12 82-25 125-29 48-4 77-23 109-34v94H0Z" fill="url(#peak)"/>
+  <path d="M0 107c88 22 92-5 165 4 61 7 86 37 184 57H0Z" fill="#4a8af2"/>
+  <path d="M0 85c76 8 124 49 165 59 96 25 172-17 255-32v56H0Z" fill="url(#bank)"/>
+  <path d="M0 136c85-9 115 38 213 27 38-4 79-14 111-13 42 1 76 12 96 18H0Z" fill="#183cbe" opacity=".62"/>
+  <path d="M77 115C129 113 157 48 210 85c33 23-2 52-17 26-12-23 23-30 49-43" stroke="#fff" stroke-width="2" stroke-dasharray="4 6" stroke-linecap="round"/>
+  <circle cx="77" cy="115" r="12" fill="#fff" opacity=".25"/>
+  <circle cx="77" cy="115" r="6.5" fill="#fff"/><circle cx="77" cy="115" r="3.4" fill="#2759ed"/>
+  <g transform="translate(208,12) rotate(9 44 40)" filter="url(#shadow)">
+    <g class="plane">
+      <path d="M31 54 88 8 46 59l-23 9Z" fill="#153896"/>
+      <path d="M3 39 88 8 31 54Z" fill="#fff"/>
+      <path d="M3 39 88 8 16 45Z" fill="url(#wing)"/>
+      <path d="M31 54 88 8 23 68Z" fill="#7dacf9"/>
+      <path d="M39 55 88 8 60 81Z" fill="#3166f0"/>
+      <path d="m39 55 49-47-34 59Z" fill="#548bfd"/>
+    </g>
+  </g>
+  <path d="M124 31q5-2 8 2 1-6 9-6m4 18q3-1 5 1 1-4 5-4" stroke="#5085d0" opacity=".7" stroke-linecap="round" stroke-width="1.5"/>
+</svg></div>
+        <div class="preview-body">
+          <div class="line"><h2>配置预览</h2><span id="status" role="status">待选节点</span></div>
+          <dl class="previewRows" id="previewRows">
+            <div><dt><svg aria-hidden="true"><use href="#i-branch"/></svg>AI 专线</dt><dd id="outAI">尚未选择</dd></div>
+            <div><dt><svg aria-hidden="true"><use href="#i-globe"/></svg>日常出口</dt><dd id="outDay">直连</dd></div>
+            <div><dt><svg aria-hidden="true"><use href="#i-secure"/></svg>DNS</dt><dd id="outDNS">分区加密</dd></div>
+          </dl>
+          <div class="lookup">
+            <div class="searchline"><svg aria-hidden="true"><use href="#i-search"/></svg><input id="query" aria-label="查询域名" type="text" placeholder="输入域名，预览出口" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="255" value="chatgpt.com"><button class="text" id="lookup">查询</button></div>
+            <div id="outMatch" role="status"></div>
+            <div class="chips"><button>chatgpt.com</button><button>gemini.google.com</button><button>github.com</button></div>
+          </div>
+          <button class="primary full" id="review" data-step="3"><svg aria-hidden="true"><use href="#i-download"/></svg><span>核对并导出</span></button>
+        </div>
+      </section>
+      <button class="privacy" data-open="privacyInfo"><svg aria-hidden="true"><use href="#i-secure"/></svg>仅在浏览器本地处理，不上传节点</button>
+    </aside>
+  </div>
+  <footer>
+    <span>RouteFold <span id="ver"></span></span>
+    <button data-open="privacyInfo">隐私与许可</button>
+    <a href="https://github.com/misaka16180/RouteFold" target="_blank" rel="noopener noreferrer">源代码</a>
+    <button class="footdesk" data-open="guide">怎么导入到 Clash Verge？ <svg aria-hidden="true"><use href="#i-next"/></svg></button>
+  </footer>
+</main>
+<dialog id="pane2" aria-labelledby="serviceTitle">
+  <div class="line"><h2 id="serviceTitle">专线规则</h2><button class="close" aria-label="关闭" data-close><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>
+  <p>选择要走专线的服务。匹配范围以域名列表为准。</p>
+  <div id="services"></div>
+  <details class="custom"><summary>添加自定义域名 <span id="extra"></span></summary>
+    <label class="sr" for="custom">自定义域名</label>
+    <textarea id="custom" rows="4" placeholder="example.org&#10;=app.example.net" spellcheck="false" autocomplete="off" maxlength="260000"></textarea>
+    <p class="hint">每行一个。默认包含子域名，加 = 只匹配该主机。不要填账号或密钥。</p>
+  </details>
+  <div id="ruleError" role="alert" hidden></div>
+  <div class="line dialogend"><button id="showList" class="text">查看域名清单 <span id="outCount"></span></button><button id="applyRules" class="primary">完成</button></div>
+</dialog>
+<dialog id="pane3" aria-labelledby="summaryTitle">
+  <div class="line"><h2 tabindex="-1" id="summaryTitle">导出前核对</h2><button class="close" aria-label="关闭" data-close><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>
+  <p class="hint">下载独立的本地配置。原订阅和系统网络保持原样。</p>
+        <dl class="summary" id="summary"></dl>
+        <div class="safety"><svg aria-hidden="true"><use href="#i-secure"/></svg><div><strong>文件包含明文节点凭据，请勿转发</strong><p>导出的是当前节点快照。订阅更新后，请重新添加来源并生成配置。</p></div></div>
+        <div id="downloaded" hidden role="status"><strong>已请求浏览器下载</strong><p id="downloadName"></p><button data-open="guide" class="text">查看导入步骤 <svg aria-hidden="true"><use href="#i-next"/></svg></button></div>
+        <button id="explain" class="text" data-open="guide">先看看怎么导入</button>
+
+  <div id="exportError" role="alert" hidden></div>
+  <div class="line dialogend"><button id="prev" class="btn" data-close>返回编辑</button><button class="primary" id="export"><svg aria-hidden="true"><use href="#i-download"/></svg><span>下载 YAML</span></button></div>
+</dialog>
+<dialog id="paste" aria-labelledby="pasteHead">
+  <div class="line"><h2 id="pasteHead">粘贴本地配置</h2><button class="close" aria-label="关闭" data-close><svg class="ic"><use href="#i-close"/></svg></button></div>
+  <p>支持含 proxies 的 YAML、Base64 或每行一条节点分享链接。内容不会发送给网站。</p>
+  <label class="sr" for="raw">节点内容</label>
+  <textarea autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="off" id="raw" rows="7" placeholder="粘贴配置内容后，点击「本地读取」" autofocus></textarea>
+  <div id="pasteError" role="alert" hidden></div>
+  <div class="line"><button class="text" data-open="getFile">只有 HTTPS 订阅？</button><button class="primary" id="readPaste">本地读取</button></div>
+</dialog>
+<dialog id="getFile" aria-labelledby="filesTitle">
+  <div class="line"><h2 id="filesTitle">从现有订阅取出文件</h2><button class="close" aria-label="关闭" data-close><svg class="ic"><use href="#i-close"/></svg></button></div>
+  <p>网页不请求订阅地址，也不会把它交给在线转换服务。</p>
+  <ol class="how">
+    <li><strong>先在 Clash Verge Rev 里导入</strong><p>打开「订阅」，把服务商提供的链接粘贴到顶部并导入。已有订阅可跳过，保留当前选卡。</p></li>
+    <li><strong>右键所需卡片，选择「打开文件」</strong><p>如果打开的是编辑器，全选并复制内容，无需保存。也可从服务商处直接下载 Clash YAML。</p></li>
+    <li><strong>在这里选择文件或粘贴内容</strong><p>用相同方法添加第二份日常线路。只用一条专线时，可以选择其他流量直连。</p></li>
+  </ol>
+  <p>如果订阅只提供网址或使用外部节点集合，可以先试试 <a target="_blank" rel="noopener noreferrer" href="https://github.com/misaka16180/RouteFold/releases/latest">Windows 桌面版</a> 的 HTTPS 订阅导入。仅含远程集合的文件需要服务商提供实际节点。</p>
+  <button class="primary" data-close>知道了</button>
+</dialog>
+<dialog id="guide" aria-labelledby="guideTitle">
+  <div class="line"><h2 id="guideTitle">导入 Clash Verge Rev</h2><button class="close" aria-label="关闭" data-close><svg class="ic"><use href="#i-close"/></svg></button></div>
+  <p>以 Windows 2.6.0 为例。新配置完全独立。先记下原来选中的卡片，方便切回。</p>
+  <div class="mock" aria-label="订阅页操作示意">
+    <div class="mbar"><b>订阅</b><span>界面示意</span><b>＋ 新建</b></div>
+    <div class="mpath"><span>类型</span><strong>本地 / Local</strong><span>文件</span><strong>RouteFold-….yaml</strong></div>
+  </div>
+  <ol class="how">
+    <li><strong>订阅 → 新建 → 本地</strong><p>选择刚下载的 YAML，起一个好认的名称，如「我的 AI 分流」，然后保存。不要把文件路径粘进订阅网址框。</p></li>
+    <li><strong>点选新卡，确认规则模式</strong><p>已有订阅时请手动点击新卡。首次导入时 Clash 可能直接启用它，切卡可能让连接重连。</p></li>
+    <li><strong>让应用流量进入 Clash</strong><p>浏览器通常可用系统代理。要覆盖不读取系统代理的桌面应用，可按需开启虚拟网卡 TUN。安装服务和全局选项由你在 Clash 确认，先检查局域网及其他 VPN 兼容性。</p></li>
+    <li><strong>在「连接」中验证</strong><p>新开一个已勾选的 AI 页面，按域名筛选，查看「链路」是否包含 AI 专线。再试国内网站及普通海外网站。出问题时点回原卡，另行恢复曾改动的全局开关。</p></li>
+  </ol>
+  <div class="line"><a href="https://www.clashverge.dev/guide/profile.html" target="_blank" rel="noopener noreferrer">Clash Verge Rev 文档 ↗</a><button class="primary" data-close>返回配置</button></div>
+</dialog>
+<dialog id="faq" aria-labelledby="faqTitle">
+  <div class="line"><h2 id="faqTitle">常见问题</h2><button class="close" aria-label="关闭" data-close><svg class="ic"><use href="#i-close"/></svg></button></div>
+  <details open><summary>需要安装澄路桌面版吗？</summary><p>只要已有节点，网页即可生成独立 YAML。实际代理和 DNS 由 Clash Verge Rev 的 Mihomo 内核执行，导入后无需保留网页。网页不会沿用旧卡上的自定义规则。</p></details>
+  <details><summary>如何修改导出的配置？会自动更新吗？</summary><p>把本版网页导出的 YAML 放回第一步的 AI 专线区，可恢复已导出的节点、规则和分组。网页导出的是节点快照，订阅更新后请重新导入节点再生成。桌面版可在条件允许时引用日常订阅缓存。</p></details>
+  <details><summary>专线故障时，哪些连接受影响？</summary><p>对匹配的域名，优先用首选节点，有备用时由内核探测切换。导出的规则没有把日常分组作为 AI 后备。未收录的新域名、应用自带代理、直接连 IP 或绕过 Clash 的流量需要另查。无法保证账号状态。</p></details>
+  <details><summary>为什么国内网页打不开，或者 DNS 检测显示多个地区？</summary><p>国内直连站点使用海外解析时可能被分配到不合适的服务器。优先试分区加密。国内站点与 AI 有意使用不同的加密解析器。检查实际域名、全局 DNS 覆写、TUN、TCP/UDP 53 和浏览器安全 DNS。仅凭国家标签无法判断是否泄露。</p></details>
+  <details><summary>可以把双订阅中任何一个当作日常来源吗？</summary><p>建议另选一份便宜的订阅。工具会从日常候选中排除与专线同服务器且同端口的节点，同一套餐下的其他节点仍可能共用流量。自动分组按节点名称推断地区。</p></details>
+  <details><summary>为什么文件里的节点少了？</summary><p>状态占位、重名、要求插件、跳过证书验证或缺少关键字段的条目会被过滤。插件、复杂传输和外部节点集合建议向服务商获取标准 YAML。语法通过不代表节点在线。</p></details>
+</dialog>
+<dialog id="privacyInfo" aria-labelledby="privacyTitle">
+  <div class="line"><h2 id="privacyTitle">隐私和开源组件</h2><button class="close" aria-label="关闭" data-close><svg class="ic"><use href="#i-close"/></svg></button></div>
+  <p>本页只在浏览器内存中处理配置，无分析脚本，不把节点写入网页存储。首次打开站点需要获取网页资源，托管方可见访问请求。为了减少风险，也可以从 GitHub Release 下载离线网页，在断网状态下使用。</p>
+  <p>清空或关闭本页不会删除你已下载的文件、系统剪贴板和浏览器下载记录。只在可信设备上处理节点，注意浏览器扩展与云同步目录。</p>
+  <p>澄路按 MIT 许可开放源代码。包含 <a href="vendor/js-yaml.LICENSE.txt" target="_blank" rel="noopener noreferrer">js-yaml 4.3.3（MIT）</a>。没有内置代理或订阅服务，与 Clash Verge Rev、AI 服务商无隶属关系。</p>
+</dialog>
+<dialog id="listDialog" aria-labelledby="listTitle"><div class="line"><h2 id="listTitle">已选域名</h2><button class="close" aria-label="关闭" data-close><svg class="ic"><use href="#i-close"/></svg></button></div>
+  <p>默认匹配子域名，加 = 的条目只匹配该主机。列表按服务分组。</p><div id="listContent"></div>
+</dialog>
+<dialog id="confirm" aria-labelledby="confirmTitle"><div class="line"><h2 id="confirmTitle">清除本页内容？</h2></div><p id="confirmCopy"></p><div class="line"><button class="text" data-close>取消</button><button class="primary" id="confirmAction">确认清空</button></div></dialog>
+</body>
+</html>
